@@ -33,7 +33,7 @@ def _business_id_empleado():
 def verificar_pin():
     data = request.get_json(silent=True) or {}
     slug = data.get("slug")
-    pin = data.get("pin")
+    pin = str(data.get("pin", "")).strip()
 
     if not slug or not pin:
         return jsonify({"error": "Faltan datos: slug y pin son requeridos"}), 400

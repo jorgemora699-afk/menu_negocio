@@ -100,10 +100,14 @@ def change_pin():
 
     data = request.get_json()
 
+    pin_type = data.get("type", "admin")  # "admin" o "employee"
     current_pin = str(data.get("current_pin", "")).strip()
     new_pin = str(data.get("new_pin", "")).strip()
 
-    if business.recipe_pin != current_pin:
+    field = "recipe_pin" if pin_type == "admin" else "horario_pin"
+    stored_pin = getattr(business, field)
+
+    if stored_pin and stored_pin != current_pin:
         return jsonify({"error": "El PIN actual es incorrecto"}), 401
 
     if len(new_pin) != 4 or not new_pin.isdigit():
@@ -112,8 +116,25 @@ def change_pin():
     if current_pin == new_pin:
         return jsonify({"error": "El nuevo PIN debe ser diferente al actual"}), 400
 
-    business.recipe_pin = new_pin
-
+    setattr(business, field, new_pin)
     db.session.commit()
 
     return jsonify({"message": "PIN actualizado correctamente"}), 200
+
+
+@auth_bp.route("/verify-admin-pin", methods=["POST"])
+@jwt_required()
+def verify_admin_pin():
+    business_id = int(get_jwt_identity())
+    business = Business.query.get_or_404(business_id)
+
+    data = request.get_json(silent=True) or {}
+    pin = str(data.get("pin", "")).strip()
+
+    if not business.recipe_pin:
+        return jsonify({"error": "Este negocio no tiene un PIN configurado."}), 400
+
+    if pin != business.recipe_pin:
+        return jsonify({"error": "PIN incorrecto"}), 403
+
+    return jsonify({"message": "PIN válido"}), 200
