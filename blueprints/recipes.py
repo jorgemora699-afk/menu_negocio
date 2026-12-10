@@ -82,10 +82,10 @@ def save_recipe(product_id):
     data = request.get_json()
     pin = str(data.get("pin", "")).strip()
 
-    if not business.recipe_pin:
+    if not business.horario_pin:
         return jsonify({"error": "Este negocio no tiene un PIN configurado."}), 400
 
-    if pin != business.recipe_pin:
+    if pin != business.horario_pin:
         return jsonify({"error": "PIN incorrecto"}), 403
 
     recipe = product.recipe
@@ -110,12 +110,12 @@ def verify_recipe_pin():
     data = request.get_json()
     pin = str(data.get("pin", "")).strip()
 
-    if not business.recipe_pin:
+    if not business.horario_pin:
         return jsonify({
             "error": "Este negocio no tiene un PIN configurado."
         }), 400
 
-    if pin != business.recipe_pin:
+    if pin != business.horario_pin:
         return jsonify({
             "error": "PIN incorrecto"
         }), 403
